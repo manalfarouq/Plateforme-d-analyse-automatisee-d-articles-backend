@@ -1,9 +1,11 @@
 # service-analyse/app/services/pipeline_service.py
 
+import os
 import requests
 from .huggingface_service import classifier_articles
 
-GEMINI_SERVICE_URL = "http://localhost:8002/analyser_gemini"  # PORT 8002 !
+# Port 8002 en local ; docker-compose fournit GEMINI_SERVICE_URL
+GEMINI_SERVICE_URL = f"{os.getenv('GEMINI_SERVICE_URL', 'http://localhost:8002')}/analyser_gemini"
 
 
 def analyser_texte_complet(texte):
