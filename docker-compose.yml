@@ -25,15 +25,15 @@ services:
     build: ./service-auth
     container_name: auth_service
     ports:
-      - "8001:8001"
+      - "8000:8001"
     environment:
       DB_HOST: db
       DB_PORT: 5432
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      SECRET_KEY: ${SK}
-      ALGORITHM: ${ALG}
+      SK: ${SK}
+      ALG: ${ALG}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
     depends_on:
       db:
@@ -45,14 +45,18 @@ services:
     build: ./service-analyse
     container_name: analyse_service
     ports:
-      - "8002:8002"
+      - "8001:8003"
     environment:
-      AUTH_SERVICE_URL: http://auth:8001
+      SK: ${SK}
+      ALG: ${ALG}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
       HF_TOKEN: ${HF_TOKEN:-test_token}
-      GEMINI_SERVICE_URL: http://gemini:8003
+      GEMINI_SERVICE_URL: http://gemini:8002
     depends_on:
-      auth:
-        condition: service_healthy
       db:
         condition: service_healthy
     restart: unless-stopped
@@ -62,7 +66,7 @@ services:
     build: ./service-gemini
     container_name: gemini_service
     ports:
-      - "8003:8003"
+      - "8002:8002"
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
     restart: unless-stopped
